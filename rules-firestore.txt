@@ -93,5 +93,19 @@ service cloud.firestore {
       allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visitas', 'titulo', 'autor', 'fecha'])
         && request.resource.data.visitas == resource.data.visitas + 1;
     }
+    // Dai: solo el usuario de Dai (o un admin) lee; solo un admin escribe.
+    match /dai/{id} {
+      allow read: if esAdmin()
+        || (request.auth != null && request.auth.uid == 'IQhwJlRJo5gFTT2slubGSiSKPaq1');
+      allow create, update, delete: if esAdmin();
+    }
+
+    // Yes: solo el usuario de Yes (o un admin) lee; solo un admin escribe.
+    match /yes/{id} {
+      allow read: if esAdmin()
+        || (request.auth != null && request.auth.uid == '86X4uABefTWutdJR88T7kx0anos1');
+      allow create, update, delete: if esAdmin();
+    }
+
   }
 }

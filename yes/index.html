@@ -1,462 +1,84 @@
 <!doctype html>
 <html lang="es">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Poemas a Yeseli</title>
-        <meta name="description" content="Poemas a Yeseli">
-        <meta name="theme-color" content="#0b0d12">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Poemas a Yeseli</title>
+    <meta name="description" content="Poemas a Yeseli">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0b0d12">
     <link rel="manifest" href="../manifest.json">
     <link rel="apple-touch-icon" href="../icon-192.png">
     <link rel="icon" href="../images/poemas.png">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
-        <link rel="stylesheet" href="../styles/site.css">
-    </head>
-    <body>
-        <div class="lock" id="screenBlock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
-            <form id="passForm" autocomplete="off">
-                <h2 id="lockTitle">Acceso exclusivo</h2>
-                <p>
-                    Escribe la contraseña para leer estos poemas. <br>
-                    Si no la tienes, regresa a la página principal: <a href="../index.html">Poemas</a>.
-                </p>
-                <input id="passInput" type="password" placeholder="Contraseña" aria-label="Contraseña" required>
-                <p id="passError" role="alert" hidden>Contraseña incorrecta.</p>
-                <div class="row">
-                    <button type="submit" class="btn">Entrar</button>
-                    <button type="button" id="clearBtn" class="btn ghost">Borrar</button>
-                </div>
-                <label hidden><input id="remember" type="checkbox"> Recordar en este equipo</label>
-            </form>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+    <link rel="stylesheet" href="../styles/site.css">
+</head>
+<body>
+    <div class="lock" id="screenBlock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+        <form id="passForm" autocomplete="off">
+            <h2 id="lockTitle">Acceso exclusivo</h2>
+            <p>
+                Escribe la contraseña para leer estos poemas. <br>
+                Si no la tienes, regresa a la página principal:
+                <a href="../index.html">Poemas</a>.
+            </p>
+            <input id="passInput" type="password" placeholder="Contraseña" aria-label="Contraseña" required>
+            <p id="passError" role="alert" hidden></p>
+            <div class="row">
+                <button type="submit" class="btn">Entrar</button>
+                <button type="button" id="clearBtn" class="btn ghost">Borrar</button>
+            </div>
+        </form>
+    </div>
+    <div class="bar">
+        <div>
+            <a href="#top" class="brand">Poemas</a>
         </div>
-        <div class="bar">
-            <div>
-                <a href="#top" class="brand">Poemas</a>
+        <div>
+            <div class="nav-links" id="nav-links">
+                <a href="#indice">Índice</a>
+                <a href="#" id="more">Más</a>
             </div>
-            <div>
-                <div class="nav-links" id="nav-links">
-                    <a href="#indice">Índice</a>
-                    <a href="#" id="more">Más</a>
-                </div>
-                <div class="more-menu" id="more-menu">
-                    <a href="../index.html">Inicio</a>
-                    <a href="../dai/index.html">Dai</a>
-                    <a class="close" id="close-menu-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor" class="close-btn"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>
-                    </a>
-                </div>
+            <div class="more-menu" id="more-menu">
+                <a href="../index.html">Inicio</a>
+                <a href="../dai/index.html">Dai</a>
+                <a href="#" id="cerrarSesion" hidden>Cerrar sesión</a>
+                <a class="close" id="close-menu-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor" class="close-btn"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>
+                </a>
             </div>
-            <script src="../scripts/nav-links.js"></script>
         </div>
-        <main id="top" class="wrap">
-            <header class="hero">
-                <h1>Poemas a Yeseli</h1>
-                <p class="by">Hugo Elias</p>
-            </header>
-            <nav id="indice" class="toc" aria-label="Índice">
-                <ol>
-                    <li>
-                        <a href="#p1">Carta 1</a>
-                        <span class="d">13/04/2025</span>
-                    </li>
-                    <li>
-                        <a href="#p2">Carta 2</a>
-                        <span class="d">14/04/2025</span>
-                    </li>
-                    <li>
-                        <a href="#p3">Carta 3</a>
-                        <span class="d">12/06/2025</span>
-                    </li>
-                    <li>
-                        <a href="#p4">A lo mejor</a>
-                        <span class="d"></span>
-                    </li>
-                    <li>
-                        <a href="#p5">Me atrevo</a>
-                        <span class="d"></span>
-                    </li>
-                    <li>
-                        <a href="#p6">Nos Atrevemos</a>
-                        <span class="d"></span>
-                    </li>
-                    <li>
-                        <a href="#p7">Oportunidad</a>
-                        <span class="d"></span>
-                    </li>
-                    <li>
-                        <a href="#p8">Será</a>
-                        <span class="d"></span>
-                    </li>
-                    <li>
-                        <a href="#p9">Tal Vez</a>
-                        <span class="d"></span>
-                    </li>
-                    <li>
-                        <a href="#p10">Tan Solo Regresa</a>
-                        <span class="d"></span>
-                    </li>
-                    <li>
-                        <a href="#p11">Una Diosa</a>
-                        <span class="d"></span>
-                    </li>
-                    <li>
-                        <a href="#p12">Poema 9</a>
-                        <span class="d">16/11/2025</span>
-                    </li>
-                    <li>
-                        <a href="#p13">Poema 10</a>
-                        <span class="d">17/11/2025</span>
-                    </li>
-                    <li>
-                        <a href="#p14">Poema 11</a>
-                        <span class="d">1/01/2025</span>
-                    </li>
-                    <li>
-                        <a href="#p15">Poema 12</a>
-                        <span class="d">19/01/2025</span>
-                    </li>
-                </ol>
-            </nav>
-            <div class="poems">
-                <article class="poem" id="p1">
-                    <header class="poem-head">
-                        <h2>Carta 1</h2>
-                        <p class="meta">13/04/2025</p>
-                    </header>
-                    <div class="poem-body">
-                        <div class="pdf" data-src="pdf/250413.pdf">
-                            <div class="pdf-bar">
-                                <button type="button" class="prev" aria-label="Página anterior">‹</button>
-                                <span class="pdf-count"><span class="cur">1</span> de <span class="tot">–</span></span>
-                                <button type="button" class="next" aria-label="Página siguiente">›</button>
-                            </div>
-                            <div class="pdf-stage">
-                                <p class="pdf-msg">Cargando PDF…</p>
-                                <canvas hidden></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <article class="poem" id="p2">
-                    <header class="poem-head">
-                        <h2>Carta 2</h2>
-                        <p class="meta">14/04/2025</p>
-                    </header>
-                    <div class="poem-body">
-                        <div class="pdf" data-src="pdf/250414.pdf">
-                            <div class="pdf-bar">
-                                <button type="button" class="prev" aria-label="Página anterior">‹</button>
-                                <span class="pdf-count"><span class="cur">1</span> de <span class="tot">–</span></span>
-                                <button type="button" class="next" aria-label="Página siguiente">›</button>
-                            </div>
-                            <div class="pdf-stage">
-                                <p class="pdf-msg">Cargando PDF…</p>
-                                <canvas hidden></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <article class="poem" id="p3">
-                    <header class="poem-head">
-                        <h2>Carta 3</h2>
-                        <p class="meta">12/06/2025</p>
-                    </header>
-                    <div class="poem-body">
-                        <div class="pdf" data-src="pdf/250612.pdf">
-                            <div class="pdf-bar">
-                                <button type="button" class="prev" aria-label="Página anterior">‹</button>
-                                <span class="pdf-count"><span class="cur">1</span> de <span class="tot">–</span></span>
-                                <button type="button" class="next" aria-label="Página siguiente">›</button>
-                            </div>
-                            <div class="pdf-stage">
-                                <p class="pdf-msg">Cargando PDF…</p>
-                                <canvas hidden></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <article class="poem" id="p4">
-                    <header class="poem-head">
-                        <h2>A lo mejor</h2>
-                        <p class="meta"></p>
-                    </header>
-                    <div class="poem-body">
-                        <div class="pdf" data-src="pdf/A%20lo%20mejor.pdf">
-                            <div class="pdf-bar">
-                                <button type="button" class="prev" aria-label="Página anterior">‹</button>
-                                <span class="pdf-count"><span class="cur">1</span> de <span class="tot">–</span></span>
-                                <button type="button" class="next" aria-label="Página siguiente">›</button>
-                            </div>
-                            <div class="pdf-stage">
-                                <p class="pdf-msg">Cargando PDF…</p>
-                                <canvas hidden></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <article class="poem" id="p5">
-                    <header class="poem-head">
-                        <h2>Me atrevo</h2>
-                        <p class="meta"></p>
-                    </header>
-                    <div class="poem-body">
-                        <div class="pdf" data-src="pdf/Me%20atrevo.pdf">
-                            <div class="pdf-bar">
-                                <button type="button" class="prev" aria-label="Página anterior">‹</button>
-                                <span class="pdf-count"><span class="cur">1</span> de <span class="tot">–</span></span>
-                                <button type="button" class="next" aria-label="Página siguiente">›</button>
-                            </div>
-                            <div class="pdf-stage">
-                                <p class="pdf-msg">Cargando PDF…</p>
-                                <canvas hidden></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <article class="poem" id="p6">
-                    <header class="poem-head">
-                        <h2>Nos Atrevemos</h2>
-                        <p class="meta"></p>
-                    </header>
-                    <div class="poem-body">
-                        <div class="pdf" data-src="pdf/Nos%20Atrevemos.pdf">
-                            <div class="pdf-bar">
-                                <button type="button" class="prev" aria-label="Página anterior">‹</button>
-                                <span class="pdf-count"><span class="cur">1</span> de <span class="tot">–</span></span>
-                                <button type="button" class="next" aria-label="Página siguiente">›</button>
-                            </div>
-                            <div class="pdf-stage">
-                                <p class="pdf-msg">Cargando PDF…</p>
-                                <canvas hidden></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <article class="poem" id="p7">
-                    <header class="poem-head">
-                        <h2>Oportunidad</h2>
-                        <p class="meta"></p>
-                    </header>
-                    <div class="poem-body">
-                        <div class="pdf" data-src="pdf/Oportunidad.pdf">
-                            <div class="pdf-bar">
-                                <button type="button" class="prev" aria-label="Página anterior">‹</button>
-                                <span class="pdf-count"><span class="cur">1</span> de <span class="tot">–</span></span>
-                                <button type="button" class="next" aria-label="Página siguiente">›</button>
-                            </div>
-                            <div class="pdf-stage">
-                                <p class="pdf-msg">Cargando PDF…</p>
-                                <canvas hidden></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <article class="poem" id="p8">
-                    <header class="poem-head">
-                        <h2>Será</h2>
-                        <p class="meta"></p>
-                    </header>
-                    <div class="poem-body">
-                        <div class="pdf" data-src="pdf/Sera.pdf">
-                            <div class="pdf-bar">
-                                <button type="button" class="prev" aria-label="Página anterior">‹</button>
-                                <span class="pdf-count"><span class="cur">1</span> de <span class="tot">–</span></span>
-                                <button type="button" class="next" aria-label="Página siguiente">›</button>
-                            </div>
-                            <div class="pdf-stage">
-                                <p class="pdf-msg">Cargando PDF…</p>
-                                <canvas hidden></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <article class="poem" id="p9">
-                    <header class="poem-head">
-                        <h2>Tal Vez</h2>
-                        <p class="meta"></p>
-                    </header>
-                    <div class="poem-body">
-                        <div class="pdf" data-src="pdf/Tal%20Vez.pdf">
-                            <div class="pdf-bar">
-                                <button type="button" class="prev" aria-label="Página anterior">‹</button>
-                                <span class="pdf-count"><span class="cur">1</span> de <span class="tot">–</span></span>
-                                <button type="button" class="next" aria-label="Página siguiente">›</button>
-                            </div>
-                            <div class="pdf-stage">
-                                <p class="pdf-msg">Cargando PDF…</p>
-                                <canvas hidden></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <article class="poem" id="p10">
-                    <header class="poem-head">
-                        <h2>Tan Solo Regresa</h2>
-                        <p class="meta"></p>
-                    </header>
-                    <div class="poem-body">
-                        <div class="pdf" data-src="pdf/Tan%20Solo%20Regresa.pdf">
-                            <div class="pdf-bar">
-                                <button type="button" class="prev" aria-label="Página anterior">‹</button>
-                                <span class="pdf-count"><span class="cur">1</span> de <span class="tot">–</span></span>
-                                <button type="button" class="next" aria-label="Página siguiente">›</button>
-                            </div>
-                            <div class="pdf-stage">
-                                <p class="pdf-msg">Cargando PDF…</p>
-                                <canvas hidden></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <article class="poem" id="p11">
-                    <header class="poem-head">
-                        <h2>Una Diosa</h2>
-                        <p class="meta"></p>
-                    </header>
-                    <div class="poem-body">
-                        <div class="pdf" data-src="pdf/Una%20Diosa.pdf">
-                            <div class="pdf-bar">
-                                <button type="button" class="prev" aria-label="Página anterior">‹</button>
-                                <span class="pdf-count"><span class="cur">1</span> de <span class="tot">–</span></span>
-                                <button type="button" class="next" aria-label="Página siguiente">›</button>
-                            </div>
-                            <div class="pdf-stage">
-                                <p class="pdf-msg">Cargando PDF…</p>
-                                <canvas hidden></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <article class="poem">
-                    <header class="poem-head">
-                        <h2>Poema 9</h2>
-                        <p class="meta">16/11/2025</p>
-                    </header>
-                    <div class="poem-body">
-                        <p>
-                        Creo que ya fuimos de todo,<br>
-                        Fuimos un tiempo amigos,<br>
-                        Un día pasamos a novios,<br>
-                        Amantes para darte todo.
-                        </p>
-                        <p>
-                        Y ahora tal vez pienso,<br>
-                        En regresar contigo,<br>
-                        Para que estés conmigo,<br>
-                        Pues ya solo ni pienso.
-                        </p>
-                        <p>
-                        Pero si contigo regreso,<br>
-                        Será solo por un rato,<br>
-                        Pues por ti voy me maltrato,<br>
-                        Sin embargo por ti regreso.
-                        </p>
-                        <p>
-                        Tus papás daban en desacuerdo,<br>
-                        Yo de todos esos momentos<br>
-                        Quiero reunirlos en mi mente,<br>
-                        Pues ya todo el tiempo recuerdo.
-                        </p>
-                    </div>
-                </article>
-                <article class="poem">
-                    <header class="poem-head">
-                        <h2>Poema 10</h2>
-                        <p class="meta">17/11/2025</p>
-                    </header>
-                    <div class="poem-body">
-                        <p>
-                        Veo tus fotos y te recuerdo,<br>
-                        Es como si aún estuvieras dentro,<br>
-                        Es que tal vez me sigues gustando,<br>
-                        Y me siento bien si tu espacio entra.
-                        </p>
+        <script src="../scripts/nav-links.js"></script>
+    </div>
+    <main id="top" class="wrap">
+        <header class="hero">
+            <h1>Poemas a Yeseli</h1>
+            <p class="by">Hugo Elias</p>
+        </header>
+        <nav id="indice" class="toc" aria-label="Índice">
+            <ol id="listaIndice"></ol>
+        </nav>
+        <div class="poems" id="poemas">
+            <p>Cargando poemas…</p>
+        </div>
+        <footer class="foot">
+            <p><a href="../">Más poemas</a></p>
+            <p><a href="../dai/">Poemas a Daiana</a></p>
+        </footer>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="../scripts/viewer.js"></script>
 
-                        <p>
-                        Es que con tu linda carita,<br>
-                        Siempre a besarte me incita,<br>
-                        A veces quisiera contigo una cita,<br>
-                        Pero tus papás te la quitan.
-                        </p>
-
-                        <p>
-                        Y con eso que siempre dices ush,<br>
-                        Quién sabe si me dejarías,<br>
-                        Pero a tu bebé del amor le doy push,<br>
-                        Y la verdad a mí, me encantaría.
-                        </p>
-                    </div>
-                </article>
-                <article class="poem">
-                    <header class="poem-head">
-                        <h2>Poema 11</h2>
-                        <p class="meta">1/01/2025</p>
-                    </header>
-                    <div class="poem-body">
-                        <p>
-                        Empezando el año contigo,<br>
-                        Como siempre amándote,<br>
-                        Extrañando estar contigo,<br>
-                        Como a veces abrazándote.
-                        </p>
-
-                        <p>
-                        Ahora me dejas sin palabras,<br>
-                        Cuando antes ni callarme podías,<br>
-                        Porme nervioso aún podrías,<br>
-                        ¿Mi cariño soportarlo podrías?
-                        </p>
-
-                        <p>
-                        Me encanta diario verte,<br>
-                        Porque hablar ya no es suficiente,<br>
-                        La idea de besos darte,<br>
-                        Al momento de saludarte.
-                        </p>
-
-                        <p>
-                        No quiero sentir brazos,<br>
-                        Solo cuando no me abrazas,<br>
-                        Quiero saber lo que piensas,<br>
-                        Cuando conmigo no estás.
-                        </p>
-                    </div>
-                </article>
-                <article class="poem">
-                    <header class="poem-head">
-                        <h2>Aridai (Acróstico P/v)</h2>
-                        <p class="meta">19/01/2025</p>
-                    </header>
-                    <div class="poem-body">
-                        <p>
-                        <strong>A</strong>hora cumplimos un mes,<br>
-                        <strong>R</strong>aro y especial a la vez,<br>
-                        <strong>I</strong>nefablemente feliz me haces,<br>
-                        <strong>D</strong>ía a día verte varias veces,<br>
-                        <strong>A</strong>marte más sentido tiene,<br>
-                        <strong>I</strong>ndagar en lo que bueno y malo que tienes.
-                        </p>
-                    </div>
-                </article>
-            </div>
-            <footer class="foot">
-                <p>
-                    <a href="../">Más poemas</a>
-                </p>
-                <p>
-                    <a href="../dai/">Poemas a Daiana</a>
-                </p>
-            </footer>
-        </main>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-        <script src="../scripts/viewer.js"></script>
-        <script src="lock.js"></script>
+    <script type="module">
+        import { iniciarPaginaPrivada } from "../scripts/poemas-privados.js";
+        iniciarPaginaPrivada({ coleccion: "yes", correo: "yes@poemas-jg.app" });
+    </script>
     <script>
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('../sw.js', { scope: '../' });
-    }
-</script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('../sw.js', { scope: '../' });
+        }
+    </script>
 </body>
 </html>

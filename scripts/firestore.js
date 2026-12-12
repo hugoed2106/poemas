@@ -29,7 +29,7 @@ export const auth = getAuth(app);
 // La base de datos del proyecto se llama "default".
 export const db = getFirestore(app, "default");
 
-export { GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, sendEmailVerification }
+export { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification }
     from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
 export { doc, getDoc, setDoc, addDoc, deleteDoc, collection, getDocs, query, where, increment, writeBatch }
     from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";

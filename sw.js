@@ -1,4 +1,4 @@
-const CACHE = 'poemas-v6';
+const CACHE = 'poemas-v7';
 const CORE = [
   './index.html',
   './styles/site.css',
@@ -6,6 +6,8 @@ const CORE = [
   './scripts/indice1.js',
   './scripts/firestore.js',
   './scripts/poemas-publicados.js',
+  './scripts/poemas-privados.js',
+  './scripts/viewer.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
