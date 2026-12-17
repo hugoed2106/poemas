@@ -1,4 +1,4 @@
-const CACHE = 'poemas-v16';
+const CACHE = 'poemas-v17';
 const CORE = [
   './index.html',
   './styles/site.css',
