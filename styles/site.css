@@ -78,6 +78,10 @@ a:hover{
 .brand{
   letter-spacing:.01em
 }
+.brand span{
+  color:var(--muted);
+  font-weight:400
+}
 
 .nav-links{
   display:flex;
