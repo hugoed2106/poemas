@@ -223,22 +223,6 @@ function crearArticulo(p, prefijo, n, codigo, nombreAutor) {
     return art;
 }
 
-/* ---------- Visitas (para la página de Estadísticas) ---------- */
-// Se cuenta una visita por sesión cada vez que se abre un poema
-// (desde el índice o desde un enlace directo como #pH12).
-const visitasInfo = new Map(); // id del artículo -> { idVotos, titulo, codigo, fecha }
-function registrarVisita(idArticulo) {
-    const info = visitasInfo.get(idArticulo);
-    if (!info) return;
-    try {
-        const clave = "visita-" + idArticulo;
-        if (sessionStorage.getItem(clave)) return;
-        sessionStorage.setItem(clave, "1");
-    } catch (e) { /* sin sessionStorage, se cuenta igual */ }
-    setDoc(doc(db, "visitas", info.idVotos),
-        { visitas: increment(1), titulo: info.titulo, autor: info.codigo, fecha: info.fecha || "" },
-        { merge: true }).catch((e) => console.error("No se pudo registrar la visita:", e));
-}
 
 async function cargarPoemas() {
     try {
@@ -300,12 +284,6 @@ async function cargarPoemas() {
                 a.lista.append(crearItemIndice(p, a.prefijo, n));
                 const art = crearArticulo(p, a.prefijo, n, a.codigo, a.nombre);
                 a.poemas.append(art);
-                visitasInfo.set(art.id, {
-                    idVotos: crearDataPoema(p.titulo, a.codigo),
-                    titulo: p.titulo,
-                    codigo: a.codigo,
-                    fecha: p.fecha || ""
-                });
             });
 
             a.conteo.textContent = `Poemas: ${lista.length}`;
@@ -330,7 +308,6 @@ async function cargarPoemas() {
         if (m) {
             window.mostrarAutor?.(m[1]);
             document.querySelector(location.hash)?.scrollIntoView();
-            registrarVisita(location.hash.slice(1));
         }
     } catch (e) {
         console.error("No se pudieron cargar los poemas:", e);
@@ -343,7 +320,6 @@ window.addEventListener("hashchange", () => {
     if (m) {
         window.mostrarAutor?.(m[1]);
         document.querySelector(location.hash)?.scrollIntoView();
-        registrarVisita(location.hash.slice(1));
     }
 });
 

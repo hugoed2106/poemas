@@ -23,11 +23,6 @@
             <span id="correo"></span>
             <a href="https://hugoed2106.github.io/poemas/admin.html"><button type="button" id="salir">Cerrar sesión</button></a>
         </div>
-        <nav class="menu" id="menu" hidden aria-label="Secciones de administración">
-            <button type="button" data-seccion="autores" aria-current="false">Autores</button>
-            <button type="button" data-seccion="poemas" aria-current="false">Poemas</button>
-            <button type="button" data-seccion="calificaciones" aria-current="true">Calificaciones</button>
-        </nav>
     </header>
 
     <section class="sesion" id="sesion">
@@ -53,7 +48,22 @@
     </section>
 
     <main id="panel" hidden>
-      <section id="seccion-calificaciones" class="seccion">
+      <nav class="menu-tarjetas" id="menu" aria-label="Secciones de administración">
+        <button type="button" class="tarjeta" data-seccion="calificaciones">
+            <strong>Calificaciones</strong><span>Editar suma y votos de cada poema</span>
+        </button>
+        <button type="button" class="tarjeta" data-seccion="poemas">
+            <strong>Poemas</strong><span>Editar título, fecha y cuerpo de los publicados</span>
+        </button>
+        <button type="button" class="tarjeta" data-seccion="autores">
+            <strong>Autores</strong><span>Agregar, editar o eliminar autores</span>
+        </button>
+        <a class="tarjeta" href="publicar-poemas/">
+            <strong>Publicar poemas</strong><span>Agregar un poema nuevo o un borrador</span>
+        </a>
+      </nav>
+      <section id="seccion-calificaciones" class="seccion" hidden data-panel-seccion>
+        <button type="button" class="volver-panel">← Volver al panel</button>
         <h2>Calificaciones</h2>
         <div class="barra">
             <span>Edita la suma y los votos de cada poema. El promedio se calcula solo.</span>
@@ -118,7 +128,8 @@
         </section>
       </section>
 
-      <section id="seccion-poemas" class="seccion" hidden>
+      <section id="seccion-poemas" class="seccion" hidden data-panel-seccion>
+        <button type="button" class="volver-panel">← Volver al panel</button>
         <h2>Poemas publicados</h2>
         <div class="barra">
             <span>Edita el título, la fecha y el cuerpo de cada poema publicado. Los cambios se ven en la página al recargarla.</span>
@@ -152,7 +163,8 @@
         <p class="vacio" id="vacioPoemas" hidden></p>
       </section>
 
-      <section id="seccion-autores" class="seccion" hidden>
+      <section id="seccion-autores" class="seccion" hidden data-panel-seccion>
+        <button type="button" class="volver-panel">← Volver al panel</button>
         <h2>Autores</h2>
         <div class="barra">
             <span>Los autores salen de la colección «autores» de Firestore. Un color no se puede repetir mientras queden colores libres.</span>

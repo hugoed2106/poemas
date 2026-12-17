@@ -328,22 +328,30 @@ history.replaceState(null, "", "admin.page");
 
 
     /* ---------- Secciones y menú ---------- */
+    // Como la página de links: primero las tarjetas, cada sección por separado.
     const SECCIONES = ["calificaciones", "poemas", "autores"];
-    let seccionActual = localStorage.getItem("admin-seccion") || "calificaciones";
-    if (!SECCIONES.includes(seccionActual)) seccionActual = "calificaciones";
+
+    function mostrarMenu() {
+        $("#menu").hidden = false;
+        SECCIONES.forEach((n) => { $("#seccion-" + n).hidden = true; });
+        history.replaceState(null, "", location.pathname);
+        window.scrollTo(0, 0);
+    }
 
     function mostrarSeccion(nombre) {
-        seccionActual = nombre;
-        localStorage.setItem("admin-seccion", nombre);
+        if (!SECCIONES.includes(nombre)) return mostrarMenu();
+        $("#menu").hidden = true;
         SECCIONES.forEach((n) => { $("#seccion-" + n).hidden = n !== nombre; });
-        document.querySelectorAll("#menu button").forEach((b) => {
-            b.setAttribute("aria-current", String(b.dataset.seccion === nombre));
-        });
+        history.replaceState(null, "", "#" + nombre);
+        window.scrollTo(0, 0);
         if (nombre === "poemas") cargarPoemas();
         if (nombre === "autores") cargarAutoresAdmin();
     }
-    document.querySelectorAll("#menu button").forEach((b) => {
+    document.querySelectorAll("#menu [data-seccion]").forEach((b) => {
         b.addEventListener("click", () => mostrarSeccion(b.dataset.seccion));
+    });
+    document.querySelectorAll(".volver-panel").forEach((b) => {
+        b.addEventListener("click", mostrarMenu);
     });
 
     /* ---------- Editar poemas publicados ---------- */
@@ -833,7 +841,7 @@ history.replaceState(null, "", "admin.page");
             aplicarPermisosAutores();
             await cargarMapaAutores();
             cargar();
-            mostrarSeccion(seccionActual);
+            mostrarSeccion(location.hash.slice(1));
         } else {
             if (user.email.includes(".edu.mx")) {
                 const nombre = user.email.split("@")[0];
