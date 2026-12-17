@@ -1,11 +1,28 @@
-import { db, doc, getDoc, setDoc, increment, collection, getDocs, query, where,
+import { db, doc, getDoc, setDoc, increment, collection, getDocs, query, where, writeBatch, serverTimestamp,
     crearDataPoema, formatearFecha, esNuevo, ordenarAutores, cargarAutores, prefijoDeAutor } from "./firestore.js";
 
 /* ---------- Calificación con estrellas ---------- */
+// Cada dispositivo tiene un id único (aleatorio, guardado en el navegador).
+// Su voto vive en votos/{poema}__{dispositivo}; el total sigue en poemas/{poema}.
+// Los votos de antes del id se conservan: al volver, el dispositivo reclama
+// el voto que ya tenía guardado en el navegador sin contar doble.
+function idDispositivo() {
+    let id = localStorage.getItem("dispositivo-id");
+    if (!id) {
+        id = (crypto.randomUUID ? crypto.randomUUID()
+            : "d-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12));
+        localStorage.setItem("dispositivo-id", id);
+    }
+    return id;
+}
+
 async function iniciar(contenedor) {
     const id = contenedor.dataset.poema;
     const clave = "voto-" + id;
-    const miVoto = Number(localStorage.getItem(clave)) || 0;
+    const dispositivo = idDispositivo();
+    const refVoto = doc(db, "votos", `${id}__${dispositivo}`);
+    let miVoto = Number(localStorage.getItem(clave)) || 0;
+    if (miVoto < 1 || miVoto > 5) miVoto = 0;
 
     contenedor.innerHTML = `
         <div class="estrellas">
@@ -49,7 +66,7 @@ async function iniciar(contenedor) {
     async function actualizarPromedio() {
         try {
             const snap = await getDoc(doc(db, "poemas", id));
-            if (snap.exists()) {
+            if (snap.exists() && snap.data().votos > 0) {
                 const { suma, votos } = snap.data();
                 const promedio = suma / votos;
                 info.textContent = `${promedio.toFixed(1)} / 5 (${votos} ${votos === 1 ? "voto" : "votos"})`;
@@ -63,25 +80,71 @@ async function iniciar(contenedor) {
         }
     }
 
+    // Reclama el voto anterior o lee el ya registrado con este dispositivo.
+    // Si las reglas nuevas aún no están publicadas, falla en silencio y se
+    // reintenta en la próxima visita; el voto local sigue pintado.
+    async function sincronizarVoto() {
+        try {
+            const snap = await getDoc(refVoto);
+            if (snap.exists()) {
+                const valor = Number(snap.data().valor) || 0;
+                if (valor >= 1 && valor <= 5) {
+                    miVoto = valor;
+                    localStorage.setItem(clave, valor);
+                    pintar(miVoto);
+                }
+            } else if (miVoto) {
+                await setDoc(refVoto, {
+                    poema: id, dispositivo, valor: miVoto,
+                    reclamado: true, fecha: serverTimestamp()
+                });
+            }
+        } catch (e) {
+            console.warn("No se pudo sincronizar el voto del dispositivo:", e.code || e);
+        }
+    }
+
     pintar(miVoto);
     actualizarPromedio();
+    sincronizarVoto();
 
     botones.forEach(b => b.addEventListener("click", async () => {
-        if (localStorage.getItem(clave)) return;
         const valor = Number(b.dataset.valor);
+        if (valor === miVoto) return;
+        const anterior = miVoto;
         try {
-            await setDoc(
-                doc(db, "poemas", id),
-                { suma: increment(valor), votos: increment(1) },
-                { merge: true }
-            );
-            localStorage.setItem(clave, valor);
-            pintar(valor);
-            actualizarPromedio();
+            const lote = writeBatch(db);
+            lote.set(refVoto, {
+                poema: id, dispositivo, valor,
+                reclamado: false, fecha: serverTimestamp()
+            });
+            lote.set(doc(db, "poemas", id),
+                anterior
+                    ? { suma: increment(valor - anterior) }
+                    : { suma: increment(valor), votos: increment(1) },
+                { merge: true });
+            await lote.commit();
         } catch (e) {
-            info.textContent = "No se pudo guardar tu voto";
-            console.error(e);
+            // Respaldo mientras las reglas nuevas no estén publicadas:
+            // un voto nuevo se guarda como antes (solo el total).
+            if (anterior) {
+                info.textContent = "No se pudo cambiar tu voto";
+                console.error(e);
+                return;
+            }
+            try {
+                await setDoc(doc(db, "poemas", id),
+                    { suma: increment(valor), votos: increment(1) }, { merge: true });
+            } catch (e2) {
+                info.textContent = "No se pudo guardar tu voto";
+                console.error(e2);
+                return;
+            }
         }
+        miVoto = valor;
+        localStorage.setItem(clave, valor);
+        pintar(valor);
+        actualizarPromedio();
     }));
 }
 

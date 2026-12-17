@@ -1,7 +1,7 @@
 history.replaceState(null, "", "admin.page");
 
     import { auth, db, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut,
-        sendEmailVerification, collection, getDocs, getDoc, doc, setDoc, deleteDoc, writeBatch,
+        sendEmailVerification, collection, getDocs, getDoc, doc, setDoc, deleteDoc, writeBatch, increment,
         query, where, crearDataPoema, esAdminCliente, esAdminPrincipal, errorAuth, crearEstado, COLORES_AUTORES, cargarAutores }
         from "./firestore.js";
 
@@ -44,6 +44,7 @@ history.replaceState(null, "", "admin.page");
         || AUTORES_BASE_NOMBRES[String(codigo || "").toUpperCase()] || String(codigo || "");
     const colorAutor = (codigo) => mapaAutores.get(String(codigo || "").toUpperCase())?.color || null;
     let items = [];               // { id, suma, votos, borrador? }
+    let votosDispositivo = new Map(); // poema id -> [{ docId, dispositivo, valor, reclamado, fecha }]
     let enVista = [];             // lo que se ve con el filtro y el orden actuales
     const seleccion = new Set();  // ids marcados (siempre dentro de lo que se ve)
     const vista = { autor: "todos", orden: "nombre-az", texto: "" };
@@ -195,8 +196,42 @@ history.replaceState(null, "", "admin.page");
         const acciones = document.createElement("div");
         acciones.className = "acciones";
         const bGuardar = boton("Guardar cambios", "primario");
+        const votosDisp = votosDispositivo.get(id) || [];
+        const bDispositivos = boton(`Dispositivos (${votosDisp.length})`, "");
         const bBorrar = boton("Borrar", "peligro");
-        acciones.append(bGuardar, bBorrar);
+        acciones.append(bGuardar, bDispositivos, bBorrar);
+
+        const detalle = document.createElement("div");
+        detalle.className = "detalle-votos";
+        detalle.hidden = true;
+        if (!votosDisp.length) {
+            detalle.textContent = "Ningún dispositivo ha reclamado su voto todavía.";
+        }
+        votosDisp.forEach((voto) => {
+            const linea = document.createElement("div");
+            linea.className = "voto-dispositivo";
+            const texto = document.createElement("span");
+            const fecha = voto.fecha ? voto.fecha.toLocaleDateString("es-MX") : "sin fecha";
+            texto.textContent = `${"★".repeat(voto.valor)}${"☆".repeat(5 - voto.valor)} · ${String(voto.dispositivo).slice(0, 8)}… · ${fecha}${voto.reclamado ? " · reclamado" : ""}`;
+            const bQuitar = boton("Quitar voto", "peligro");
+            bQuitar.addEventListener("click", async () => {
+                if (!confirm(`¿Quitar este voto de ${voto.valor} estrellas?`)) return;
+                try {
+                    const lote = writeBatch(db);
+                    lote.delete(doc(db, "votos", voto.docId));
+                    lote.set(doc(db, "poemas", id),
+                        { suma: increment(-voto.valor), votos: increment(-1) }, { merge: true });
+                    await lote.commit();
+                    await cargar();
+                    estado(`Voto quitado: ${id}`, "ok");
+                } catch (e) {
+                    errorFirestore(e);
+                }
+            });
+            linea.append(texto, bQuitar);
+            detalle.append(linea);
+        });
+        bDispositivos.addEventListener("click", () => { detalle.hidden = !detalle.hidden; });
 
         const actual = () => ({ suma: numero(s.input.value), votos: numero(v.input.value) });
 
@@ -233,7 +268,11 @@ history.replaceState(null, "", "admin.page");
         bBorrar.addEventListener("click", async () => {
             if (!confirm(`¿Borrar "${id}"? Se perderán sus ${item.votos} votos.`)) return;
             try {
-                await deleteDoc(doc(db, "poemas", id));
+                const lote = writeBatch(db);
+                lote.delete(doc(db, "poemas", id));
+                (votosDispositivo.get(id) || []).forEach((voto) => lote.delete(doc(db, "votos", voto.docId)));
+                await lote.commit();
+                votosDispositivo.delete(id);
                 items = items.filter((i) => i.id !== id);
                 seleccion.delete(id);
                 pintar();
@@ -243,7 +282,7 @@ history.replaceState(null, "", "admin.page");
             }
         });
 
-        fila.append(cabeza, s.celda, v.celda, p, acciones);
+        fila.append(cabeza, s.celda, v.celda, p, acciones, detalle);
         refrescar();
         return fila;
     }
@@ -265,7 +304,10 @@ history.replaceState(null, "", "admin.page");
         try {
             for (let i = 0; i < ids.length; i += 400) {
                 const lote = writeBatch(db);
-                ids.slice(i, i + 400).forEach((id) => lote.delete(doc(db, "poemas", id)));
+                ids.slice(i, i + 400).forEach((id) => {
+                    lote.delete(doc(db, "poemas", id));
+                    (votosDispositivo.get(id) || []).forEach((voto) => lote.delete(doc(db, "votos", voto.docId)));
+                });
                 await lote.commit();
             }
             items = items.filter((i) => !seleccion.has(i.id));
@@ -287,6 +329,21 @@ history.replaceState(null, "", "admin.page");
                 suma: Number(d.data().suma) || 0,
                 votos: Number(d.data().votos) || 0
             }));
+            votosDispositivo = new Map();
+            try {
+                const snapVotos = await getDocs(collection(db, "votos"));
+                snapVotos.docs.forEach((d) => {
+                    const datos = d.data();
+                    if (!votosDispositivo.has(datos.poema)) votosDispositivo.set(datos.poema, []);
+                    votosDispositivo.get(datos.poema).push({
+                        docId: d.id, dispositivo: datos.dispositivo || "",
+                        valor: Number(datos.valor) || 0, reclamado: !!datos.reclamado,
+                        fecha: datos.fecha?.toDate ? datos.fecha.toDate() : null
+                    });
+                });
+            } catch (e) {
+                console.warn("No se pudieron cargar los votos por dispositivo:", e.code || e);
+            }
             seleccion.clear();
             pintar();
             estado("");
@@ -369,8 +426,17 @@ history.replaceState(null, "", "admin.page");
             estado("El nuevo título ya tiene votos; los votos anteriores se quedaron con el identificador viejo.", "error");
             return;
         }
-        await setDoc(doc(db, "poemas", nuevoId), viejo.data());
-        await deleteDoc(doc(db, "poemas", viejoId));
+        const lote = writeBatch(db);
+        lote.set(doc(db, "poemas", nuevoId), viejo.data());
+        lote.delete(doc(db, "poemas", viejoId));
+        // Los votos por dispositivo se mueven al nuevo identificador.
+        const snapVotos = await getDocs(query(collection(db, "votos"), where("poema", "==", viejoId)));
+        snapVotos.docs.forEach((d) => {
+            const datos = d.data();
+            lote.set(doc(db, "votos", `${nuevoId}__${datos.dispositivo}`), { ...datos, poema: nuevoId });
+            lote.delete(d.ref);
+        });
+        await lote.commit();
         const item = items.find((i) => i.id === viejoId);
         if (item) { item.id = nuevoId; pintar(); }
     }

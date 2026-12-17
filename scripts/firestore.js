@@ -31,7 +31,7 @@ export const db = getFirestore(app, "default");
 
 export { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification }
     from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
-export { doc, getDoc, setDoc, addDoc, deleteDoc, collection, getDocs, query, where, increment, writeBatch }
+export { doc, getDoc, setDoc, addDoc, deleteDoc, collection, getDocs, query, where, increment, writeBatch, serverTimestamp }
     from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
 /* ---------- Identificadores y fechas ---------- */

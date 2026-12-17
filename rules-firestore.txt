@@ -36,14 +36,45 @@ service cloud.firestore {
         && request.resource.data.suma - resource.data.suma <= 5;
     }
 
+    // Cambiar un voto ya dado: los votos quedan igual, la suma se mueve
+    // entre -4 y 4 (de 1 a 5 estrellas o al revés), nunca 0.
+    function cambioVoto() {
+      return request.resource.data.votos == resource.data.votos
+        && request.resource.data.suma - resource.data.suma >= -4
+        && request.resource.data.suma - resource.data.suma <= 4
+        && request.resource.data.suma != resource.data.suma;
+    }
+
+    // Voto de un dispositivo: id {poema}__{dispositivo}, valor de 1 a 5.
+    function votoDispositivoValido(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['poema', 'dispositivo', 'valor', 'reclamado', 'fecha'])
+        && d.poema is string && d.poema.size() > 0 && d.poema.size() <= 200
+        && d.dispositivo is string && d.dispositivo.size() >= 8 && d.dispositivo.size() <= 100
+        && id == d.poema + '__' + d.dispositivo
+        && d.valor is int && d.valor >= 1 && d.valor <= 5
+        && d.reclamado is bool
+        && d.fecha == request.time;
+    }
+
 
     match /poemas/{poemaId} {
       allow read: if true;
       allow create: if esAdmin() || votoValido();
-      allow update: if esAdmin() || sumaVoto();
+      allow update: if esAdmin() || sumaVoto() || cambioVoto();
       allow delete: if esAdmin();
 
       allow create, update, delete: if esAdmin();
+    }
+
+    // Votos por dispositivo: cada dispositivo reclama o cambia su voto.
+    // Leer un voto suelto exige conocer su id (con el id único aleatorio);
+    // listar todos solo pueden los administradores.
+    match /votos/{id} {
+      allow get: if true;
+      allow list: if esAdmin();
+      allow create, update: if esAdmin() || votoDispositivoValido(id);
+      allow delete: if esAdmin();
     }
 
     match /poemas-publicados/{id} {
