@@ -4,7 +4,7 @@
     --linea: #2a303a;
     --texto: #e8e6e1;
     --suave: #8b93a0;
-    --acento: #f5b301;
+    --acento: #8fb3e8;
     --error: #e5705f;
     --ok: #7fb88a;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -42,7 +42,7 @@
   }
   button:hover:not(:disabled) { border-color: var(--suave); }
   button:disabled { opacity: .4; cursor: default; }
-  button.primario { background: var(--acento); border-color: var(--acento); color: #1a1405; font-weight: 600; }
+  button.primario { background: var(--acento); border-color: var(--acento); color: #0b1220; font-weight: 600; }
   button.primario:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--acento); }
   button.peligro { color: var(--error); }
   button.peligro:hover:not(:disabled) { border-color: var(--error); }
