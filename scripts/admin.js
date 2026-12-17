@@ -875,6 +875,28 @@ history.replaceState(null, "", "admin.page");
     $("#salir").addEventListener("click", () => signOut(auth));
     $("#recargar").addEventListener("click", cargar);
 
+    // Opción C: reiniciar todas las calificaciones a cero. Borra los totales
+    // (colección "poemas") y los votos por dispositivo (colección "votos").
+    $("#reiniciarCalificaciones").addEventListener("click", async () => {
+        if (!confirm("¿Reiniciar TODAS las calificaciones a cero? Se borran los totales y los votos por dispositivo. No se puede deshacer.")) return;
+        if (!confirm("Última confirmación: todos los poemas quedarán sin calificación.")) return;
+        try {
+            estado("Reiniciando calificaciones...");
+            for (const coleccion of ["poemas", "votos"]) {
+                const snap = await getDocs(collection(db, coleccion));
+                for (let i = 0; i < snap.docs.length; i += 400) {
+                    const lote = writeBatch(db);
+                    snap.docs.slice(i, i + 400).forEach((d) => lote.delete(d.ref));
+                    await lote.commit();
+                }
+            }
+            await cargar();
+            estado("Calificaciones reiniciadas a cero.", "ok");
+        } catch (e) {
+            errorFirestore(e);
+        }
+    });
+
     async function mostrarSegunUsuario(user) {
         const ocultarTodo = () => ["#sesion", "#verificar", "#soloUsuario", "#panel", "#menu", "#usuario"].forEach((q) => { $(q).hidden = true; });
         ocultarTodo();

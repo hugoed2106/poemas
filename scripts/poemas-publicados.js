@@ -4,8 +4,18 @@ import { db, doc, getDoc, setDoc, increment, collection, getDocs, query, where, 
 /* ---------- Calificación con estrellas ---------- */
 // Cada dispositivo tiene un id único (aleatorio, guardado en el navegador).
 // Su voto vive en votos/{poema}__{dispositivo}; el total sigue en poemas/{poema}.
-// Los votos de antes del id se conservan: al volver, el dispositivo reclama
-// el voto que ya tenía guardado en el navegador sin contar doble.
+// Opción C (16/12/2026): las calificaciones se reiniciaron a cero. La versión
+// hace que cada navegador olvide sus votos anteriores y estrene id, para que
+// ningún voto viejo se reclame sobre los totales nuevos.
+const VERSION_CALIFICACIONES = "2026-12-16-c";
+if (localStorage.getItem("calificaciones-version") !== VERSION_CALIFICACIONES) {
+    Object.keys(localStorage)
+        .filter((k) => k.startsWith("voto-"))
+        .forEach((k) => localStorage.removeItem(k));
+    localStorage.removeItem("dispositivo-id");
+    localStorage.setItem("calificaciones-version", VERSION_CALIFICACIONES);
+}
+
 function idDispositivo() {
     let id = localStorage.getItem("dispositivo-id");
     if (!id) {
@@ -94,6 +104,8 @@ async function iniciar(contenedor) {
                     pintar(miVoto);
                 }
             } else if (miVoto) {
+                // Voto guardado en el navegador sin documento (respaldo sin
+                // reglas nuevas): se registra sin tocar el total.
                 await setDoc(refVoto, {
                     poema: id, dispositivo, valor: miVoto,
                     reclamado: true, fecha: serverTimestamp()
