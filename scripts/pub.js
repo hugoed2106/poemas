@@ -259,7 +259,7 @@ $("#btnYaVerifique").addEventListener("click", async () => {
 $("#salir").addEventListener("click", () => signOut(auth));
 
 async function mostrarSegunUsuario(user) {
-    ["#sesion", "#verificar", "#soloUsuario", "#form", "#borradores", "#usuario"].forEach((q) => { $(q).hidden = true; });
+    ["#sesion", "#verificar", "#soloUsuario", "#panel", "#form", "#borradores", "#usuario"].forEach((q) => { $(q).hidden = true; });
     if (!user) {
         $("#sesion").hidden = false;
         listaBorradores.replaceChildren();
@@ -278,6 +278,7 @@ async function mostrarSegunUsuario(user) {
         return;
     }
     if (admin) {
+        $("#panel").hidden = false;
         $("#form").hidden = false;
         $("#borradores").hidden = false;
         cargarBorradores();

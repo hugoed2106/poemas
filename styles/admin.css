@@ -153,3 +153,17 @@
   .poema textarea { font: inherit; width: 100%; min-height: 9rem; resize: vertical; padding: .5rem .6rem; border-radius: 6px; border: 1px solid var(--linea); background: var(--fondo); color: var(--texto); line-height: 1.6; }
   .poema textarea:hover { border-color: var(--suave); }
   .poema .nota { margin: 0; font-size: .8rem; color: var(--suave); }
+
+  /* Publicar poemas, con el mismo diseño del panel */
+  .form-poem { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1rem 2rem; align-items: start; }
+  .form-poem .data { display: grid; gap: .9rem; }
+  .form-poem .marcaTodo { display: flex; align-items: center; gap: .5rem; cursor: pointer; font-size: .9rem; color: var(--suave); }
+  .form-poem textarea { font: inherit; width: 100%; min-height: 16rem; resize: vertical; padding: .5rem .6rem; border-radius: 6px; border: 1px solid var(--linea); background: var(--fondo); color: var(--texto); line-height: 1.6; }
+  .form-poem textarea:hover { border-color: var(--suave); }
+  #contador { color: var(--suave); font-size: .8rem; }
+  .borrador { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; padding: .8rem 1rem .8rem .85rem; border-bottom: 1px solid var(--linea); }
+  .borrador .datos p { margin: 0; }
+  .borrador .meta { color: var(--suave); font-size: .85rem; }
+  @media (max-width: 680px) {
+    .form-poem { grid-template-columns: 1fr; }
+  }
