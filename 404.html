@@ -10,7 +10,12 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
     <link rel="stylesheet" href="https://hugoed2106.github.io/poemas/styles/site.css">
     <script>
-        history.replaceState(null, "", "error-404");
+        // Las URLs del panel llevan {user}.admin o {user}.user al final
+        // (ej. admin/calificaciones/hugo.admin). Al recargar, GitHub Pages
+        // cae aquí y regresamos a la sección real.
+        const m = location.pathname.match(/^(.*\/admin\/(?:calificaciones\/|poemas\/|autores\/|publicar\/)?)[^/]+\.(admin|user)$/);
+        if (m) location.replace(m[1]);
+        else history.replaceState(null, "", "error-404");
     </script>
     <style>
         body {
