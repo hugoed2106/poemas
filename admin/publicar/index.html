@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="../../styles/publicacion.css">
+    <title>Publicar Poemas</title>
+    <meta name="theme-color" content="#0b0d12">
+    <link rel="manifest" href="../../manifest.json">
+    <link rel="apple-touch-icon" href="../../icon-192.png">
+    <link rel="icon" href="https://hugoed2106.github.io/poemas/images/poemas.png">
+</head>
+<body>
+    <main>
+        <header class="cabecera-form">
+            <a class="volver" href="../">← Volver al panel</a>
+            <h1>Publicar un poema</h1>
+            <p>La etiqueta «nuevo» se pone sola según la fecha del poema (mes actual o anterior).</p>
+        </header>
+
+        <div class="usuario" id="usuario" hidden>
+            <span id="correo"></span>
+            <button type="button" id="salir">Cerrar sesión</button>
+        </div>
+
+        <section class="sesion" id="sesion">
+            <p>Inicia sesión con Google.</p>
+            <button type="button" id="entrar">Iniciar sesión con Google</button>
+        </section>
+
+        <section class="sesion" id="verificar" hidden>
+            <p>Te enviamos un correo de verificación a <strong id="verCorreo"></strong>. Ábrelo, toca el enlace y vuelve aquí (revisa también spam).</p>
+            <div class="acciones">
+                <button type="button" class="primario" id="btnYaVerifique">Ya verifiqué</button>
+                <button type="button" id="btnReenviar">Reenviar correo</button>
+            </div>
+        </section>
+
+        <section class="sesion" id="soloUsuario" hidden>
+            <p>Sesión iniciada como usuario. Este formulario es solo para administradores.</p>
+        </section>
+
+        <form class="form-poem" id="form" hidden>
+            <div class="data">
+                <label for="title">Título</label>
+                <input type="text" name="Título" id="title" placeholder="Título del poema" required maxlength="200" autocomplete="off">
+                <label for="date">Fecha</label>
+                <input type="date" name="Fecha" id="date" required>
+                <label for="authors">Autor</label>
+                <select name="opciones" id="authors" required>
+                    <option value="" selected disabled hidden>Selecciona el autor</option>
+                </select>
+                <div class="Checkbox">
+                    <input type="checkbox" name="special" id="special">
+                    <label for="special">Especial</label>
+                </div>
+                <button type="submit">Publicar poema</button>
+                <button type="button" id="guardarBorrador" class="secundario">Guardar borrador</button>
+            </div>
+            <div class="body">
+                <label for="poem">Cuerpo del poema</label>
+                <textarea id="poem" rows="8" placeholder="Escribe el poema aquí..." required></textarea>
+                <small id="contador"></small>
+            </div>
+        </form>
+
+    <section class="borradores" id="borradores" hidden>
+        <h2>Borradores</h2>
+        <p>Poemas guardados sin publicar. Al publicarlos se borran de aquí.</p>
+        <ul id="listaBorradores"></ul>
+        <p id="vacioBorradores" hidden>Todavía no hay borradores.</p>
+    </section>
+    </main>
+
+    <div class="estado" id="estado" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="../../scripts/pub.js"></script>
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('../../sw.js', { scope: '../../' });
+    }
+</script>
+</body>
+</html>

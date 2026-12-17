@@ -1,6 +1,6 @@
 import { auth, db, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut,
     sendEmailVerification, collection, getDocs, doc, setDoc, deleteDoc, addDoc,
-    esAdminCliente, errorAuth, crearEstado, crearDataPoema, cargarAutores } from "./firestore.js";
+    esAdminCliente, errorAuth, crearEstado, crearDataPoema, cargarAutores, ordenarAutores } from "./firestore.js";
 
 const $ = (selector) => document.querySelector(selector);
 const form = $("#form");
@@ -11,8 +11,12 @@ const authorSelect = $("#authors");
 const poemInput = $("#poem");
 const submitButton = form.querySelector('button[type="submit"]');
 
-// La fecha empieza en hoy; la etiqueta «nuevo» se calcula sola desde la fecha.
-if (!dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
+// La fecha empieza en hoy (hora local); la etiqueta «nuevo» se calcula sola.
+const hoyLocal = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+if (!dateInput.value) dateInput.value = hoyLocal();
 
 /* ---------- Contador de caracteres ---------- */
 const contador = $("#contador");
@@ -66,7 +70,7 @@ form.addEventListener("submit", async (event) => {
         }
         estado("Poema publicado", "ok");
         form.reset();
-        dateInput.value = new Date().toISOString().slice(0, 10);
+        dateInput.value = hoyLocal();
         actualizarContador();
     } catch (e) {
         errorPublicar(e);
@@ -79,7 +83,7 @@ form.addEventListener("submit", async (event) => {
 // La lista de autores sale de la colección "autores" de Firestore.
 async function cargarAutoresSelect() {
     try {
-        const autores = await cargarAutores();
+        const autores = ordenarAutores(await cargarAutores());
         const actual = authorSelect.value;
         const placeholder = document.createElement("option");
         placeholder.value = "";
@@ -155,7 +159,7 @@ function crearFilaBorrador(b) {
             if (editandoBorrador === b.id) {
                 editandoBorrador = "";
                 form.reset();
-                dateInput.value = new Date().toISOString().slice(0, 10);
+                dateInput.value = hoyLocal();
                 actualizarContador();
             }
             await cargarBorradores();
@@ -206,7 +210,7 @@ async function guardarBorrador() {
     if (!titulo) return estado("Escribe el título para guardar el borrador.", "error");
     if (!autor) return estado("Elige el autor para guardar el borrador.", "error");
     const id = crearDataPoema(titulo, autor);
-    const fecha = dateInput.value || new Date().toISOString().slice(0, 10);
+    const fecha = dateInput.value || hoyLocal();
     try {
         await setDoc(doc(db, "borradores", id), {
             titulo,
