@@ -125,7 +125,7 @@ a:hover{
 .wrap{
   max-width:62rem;
   margin:0 auto;
-  padding:0 var(--pad) 6rem
+  padding:0 var(--pad) 3rem
 }
 .hero{
   padding:clamp(3.5rem,12vw,8rem) 0 clamp(2.5rem,6vw,4rem)
@@ -144,7 +144,7 @@ h1{
 }
 
 .toc{
-  padding-bottom:clamp(3rem,8vw,6rem)
+  padding-bottom:1.5rem
 }
 .toc ol{
   list-style:none;
@@ -317,7 +317,7 @@ h1{
 
 .foot{
   margin-top:1rem;
-  padding:2rem 0 .5rem;
+  padding:1rem 0 .5rem;
   display:flex;
   justify-content:space-between;
   align-items:baseline;
