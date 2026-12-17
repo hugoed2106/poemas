@@ -81,12 +81,22 @@ a:hover{
 
 .nav-links{
   display:flex;
-  gap:1.5rem;
-  align-items:baseline
+  gap:1.25rem;
+  align-items:baseline;
+  font-weight:400;
+  font-size:.875rem
+}
+.nav-links a,.more-menu a{
+  color:var(--muted)
+}
+.nav-links a:hover,.more-menu a:hover{
+  color:var(--ink)
 }
 .more-menu{
   display: none;
-  gap: 1.5rem;
+  gap: 1.25rem;
+  font-weight:400;
+  font-size:.875rem;
   align-items: center;
   padding: 0;
 }
@@ -303,12 +313,33 @@ h1{
 }
 
 .foot{
-  padding-top:3rem;
+  margin-top:1rem;
+  padding:2rem 0 .5rem;
+  border-top:1px solid var(--rule);
   display:flex;
-  gap:1.5rem;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:1rem 2rem;
   flex-wrap:wrap;
-  font:400 .9375rem/1.4 var(--sans);
+  font:400 .875rem/1.4 var(--sans);
   color:var(--muted)
+}
+.foot-links{
+  display:flex;
+  gap:.6rem;
+  align-items:baseline;
+  flex-wrap:wrap
+}
+.foot-links a{
+  color:var(--muted);
+  text-decoration:none
+}
+.foot-links a:hover{
+  color:var(--ink)
+}
+.foot-marca{
+  font-family:var(--serif);
+  font-style:italic
 }
 
 .lock{
