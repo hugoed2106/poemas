@@ -882,7 +882,7 @@ history.replaceState(null, "", "admin.page");
         if (!confirm("Última confirmación: todos los poemas quedarán sin calificación.")) return;
         try {
             estado("Reiniciando calificaciones...");
-            for (const coleccion of ["poemas", "votos"]) {
+            for (const coleccion of ["votos", "poemas"]) {
                 const snap = await getDocs(collection(db, coleccion));
                 for (let i = 0; i < snap.docs.length; i += 400) {
                     const lote = writeBatch(db);
