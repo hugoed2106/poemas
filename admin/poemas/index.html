@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="../../styles/admin.css">
+    <title>Poemas - Poemas</title>
+    <meta name="theme-color" content="#0b0d12">
+    <link rel="manifest" href="../../manifest.json">
+    <link rel="apple-touch-icon" href="../../icon-192.png">
+    <link rel="icon" href="../../images/poemas.png">
+</head>
+<body data-seccion="poemas">
+<div class="contenedor">
+
+    <header class="cabecera">
+        <div>
+            <a class="volver" href="../../links/">Volver a los enlaces</a>
+            <h1>Poemas</h1>
+        </div>
+        <div class="usuario" id="usuario" hidden>
+            <span id="correo"></span>
+            <button type="button" id="salir">Cerrar sesión</button>
+        </div>
+    </header>
+
+    <section class="sesion" id="sesion">
+        <p id="sesionTexto">Inicia sesión con Google.</p>
+        <button type="button" id="entrar">Iniciar sesión con Google</button>
+    </section>
+
+    <section class="sesion" id="verificar" hidden>
+        <p>Te enviamos un correo de verificación a <strong id="verCorreo"></strong>. Ábrelo, toca el enlace y vuelve aquí (revisa también spam).</p>
+        <div class="acciones">
+            <button type="button" class="primario" id="btnYaVerifique">Ya verifiqué</button>
+            <button type="button" id="btnReenviar">Reenviar correo</button>
+        </div>
+    </section>
+
+    <section class="sesion" id="soloUsuario" hidden>
+        <p>Sesión iniciada como usuario. Esta página de edición de votos es solo para administradores.</p>
+    </section>
+
+    <section class="sesion" id="correoInstitucional" hidden>
+        <p>Sesión iniciada como alumno/maestro. Esta página de edición de votos es solo para administradores.</p>
+        <p>Si quieres visualizar el código o la estructura de la página da click aquí: <a href="../../files-explorer/index.html">Backend de la página</a></p>
+    </section>
+
+    <main id="panel" hidden>
+      <section id="seccion-poemas" class="seccion">
+        <a class="volver-panel" href="../">← Volver al panel</a>
+        <h2>Poemas publicados</h2>
+        <div class="barra">
+            <span>Edita el título, la fecha y el cuerpo de cada poema publicado. Los cambios se ven en la página al recargarla.</span>
+            <button type="button" id="recargarPoemas">Recargar</button>
+        </div>
+
+        <div class="controles">
+            <label class="celda">
+                <span class="rotulo">Buscar</span>
+                <input type="search" id="buscarPoema" placeholder="Título o palabras del poema" autocomplete="off">
+            </label>
+            <label class="celda">
+                <span class="rotulo">Autor</span>
+                <select id="filtroAutorPoema">
+                    <option value="todos">Todos</option>
+                </select>
+            </label>
+            <label class="celda">
+                <span class="rotulo">Ordenar por</span>
+                <select id="ordenPoema">
+                    <option value="fecha-desc">Fecha: más reciente primero</option>
+                    <option value="fecha-asc">Fecha: más antiguo primero</option>
+                    <option value="titulo-az">Título (A–Z)</option>
+                    <option value="titulo-za">Título (Z–A)</option>
+                </select>
+            </label>
+        </div>
+
+        <p class="conteo" id="conteoPoemas"></p>
+        <ul class="lista" id="listaPoemas"></ul>
+        <p class="vacio" id="vacioPoemas" hidden></p>
+      </section>
+    </main>
+</div>
+
+<div class="estado" id="estado" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="../../scripts/admin.js"></script>
+</body>
+</html>

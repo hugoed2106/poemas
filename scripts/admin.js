@@ -1,11 +1,13 @@
-history.replaceState(null, "", "admin.page");
-
-    import { auth, db, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut,
+import { auth, db, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut,
         sendEmailVerification, collection, getDocs, getDoc, doc, setDoc, deleteDoc, writeBatch, increment,
         query, where, crearDataPoema, esAdminCliente, esAdminPrincipal, errorAuth, crearEstado, COLORES_AUTORES, cargarAutores }
         from "./firestore.js";
 
     const $ = (selector) => document.querySelector(selector);
+    // Cada sección vive en su propia página dentro de admin/; este script se
+    // comparte y solo conecta lo que exista en la página actual.
+    const seccionPagina = document.body.dataset.seccion || "menu";
+    const al = (selector, evento, fn) => { const el = $(selector); if (el) el.addEventListener(evento, fn); };
     const lista = $("#lista");
 
     /* ---------- Mensajes ---------- */
@@ -133,6 +135,7 @@ history.replaceState(null, "", "admin.page");
     }
 
     function pintar() {
+        if (!lista) return;
         calcularVista();
         lista.replaceChildren(...enVista.map(crearFila));
         const vacio = $("#vacio");
@@ -288,16 +291,16 @@ history.replaceState(null, "", "admin.page");
     }
 
     /* ---------- Filtros, orden y selección ---------- */
-    $("#buscar").addEventListener("input", (e) => { vista.texto = e.target.value; pintar(); });
-    $("#filtroAutor").addEventListener("change", (e) => { vista.autor = e.target.value; pintar(); });
-    $("#orden").addEventListener("change", (e) => { vista.orden = e.target.value; pintar(); });
+    al("#buscar", "input", (e) => { vista.texto = e.target.value; pintar(); });
+    al("#filtroAutor", "change", (e) => { vista.autor = e.target.value; pintar(); });
+    al("#orden", "change", (e) => { vista.orden = e.target.value; pintar(); });
 
-    $("#selTodo").addEventListener("change", (e) => {
+    al("#selTodo", "change", (e) => {
         enVista.forEach((i) => { if (e.target.checked) seleccion.add(i.id); else seleccion.delete(i.id); });
         pintar();
     });
 
-    $("#borrarSel").addEventListener("click", async () => {
+    al("#borrarSel", "click", async () => {
         const ids = [...seleccion];
         if (!ids.length) return;
         if (!confirm(`¿Borrar ${ids.length} poema${ids.length === 1 ? "" : "s"}? Se perderán sus votos.`)) return;
@@ -353,7 +356,7 @@ history.replaceState(null, "", "admin.page");
     }
 
     /* ---------- Agregar ---------- */
-    $("#formNuevo").addEventListener("submit", async (evento) => {
+    al("#formNuevo", "submit", async (evento) => {
         evento.preventDefault();
         const id = $("#nuevoId").value
             .trim()
@@ -383,33 +386,6 @@ history.replaceState(null, "", "admin.page");
         }
     });
 
-
-    /* ---------- Secciones y menú ---------- */
-    // Como la página de links: primero las tarjetas, cada sección por separado.
-    const SECCIONES = ["calificaciones", "poemas", "autores"];
-
-    function mostrarMenu() {
-        $("#menu").hidden = false;
-        SECCIONES.forEach((n) => { $("#seccion-" + n).hidden = true; });
-        history.replaceState(null, "", location.pathname);
-        window.scrollTo(0, 0);
-    }
-
-    function mostrarSeccion(nombre) {
-        if (!SECCIONES.includes(nombre)) return mostrarMenu();
-        $("#menu").hidden = true;
-        SECCIONES.forEach((n) => { $("#seccion-" + n).hidden = n !== nombre; });
-        history.replaceState(null, "", "#" + nombre);
-        window.scrollTo(0, 0);
-        if (nombre === "poemas") cargarPoemas();
-        if (nombre === "autores") cargarAutoresAdmin();
-    }
-    document.querySelectorAll("#menu [data-seccion]").forEach((b) => {
-        b.addEventListener("click", () => mostrarSeccion(b.dataset.seccion));
-    });
-    document.querySelectorAll(".volver-panel").forEach((b) => {
-        b.addEventListener("click", mostrarMenu);
-    });
 
     /* ---------- Editar poemas publicados ---------- */
     const listaPoemas = $("#listaPoemas");
@@ -548,6 +524,7 @@ history.replaceState(null, "", "admin.page");
     }
 
     function pintarPoemas() {
+        if (!listaPoemas) return;
         const enVista = calcularVistaPoemas();
         listaPoemas.replaceChildren(...enVista.map(crearEditorPoema));
         const vacio = $("#vacioPoemas");
@@ -576,10 +553,10 @@ history.replaceState(null, "", "admin.page");
         }
     }
 
-    $("#buscarPoema").addEventListener("input", (e) => { vistaPoemas.texto = e.target.value; pintarPoemas(); });
-    $("#filtroAutorPoema").addEventListener("change", (e) => { vistaPoemas.autor = e.target.value; pintarPoemas(); });
-    $("#ordenPoema").addEventListener("change", (e) => { vistaPoemas.orden = e.target.value; pintarPoemas(); });
-    $("#recargarPoemas").addEventListener("click", () => cargarPoemas(true));
+    al("#buscarPoema", "input", (e) => { vistaPoemas.texto = e.target.value; pintarPoemas(); });
+    al("#filtroAutorPoema", "change", (e) => { vistaPoemas.autor = e.target.value; pintarPoemas(); });
+    al("#ordenPoema", "change", (e) => { vistaPoemas.orden = e.target.value; pintarPoemas(); });
+    al("#recargarPoemas", "click", () => cargarPoemas(true));
 
     /* ---------- Autores ---------- */
     // Solo los dos primeros admins pueden agregar y eliminar autores.
@@ -587,8 +564,10 @@ history.replaceState(null, "", "admin.page");
     let esPrincipal = false;
 
     function aplicarPermisosAutores() {
-        $("#formAutor").closest(".nuevo").hidden = !esPrincipal;
-        $("#notaAutores").hidden = esPrincipal;
+        const form = $("#formAutor");
+        if (form) form.closest(".nuevo").hidden = !esPrincipal;
+        const nota = $("#notaAutores");
+        if (nota) nota.hidden = esPrincipal;
     }
 
     // Mapa para las listas y las píldoras de autor de todo el admin.
@@ -613,25 +592,29 @@ history.replaceState(null, "", "admin.page");
 
     // Los filtros de autor se arman desde la colección, no desde valores fijos.
     function reconstruirFiltrosAutor() {
-        const selCalif = $("#filtroAutor");
-        const selPoemas = $("#filtroAutorPoema");
-        const valorCalif = selCalif.value;
-        const valorPoemas = selPoemas.value;
         const autores = [...mapaAutores.values()].sort((a, b) =>
             (a.codigo === "HE" ? -1 : b.codigo === "HE" ? 1 : txt(a.nombre, b.nombre)));
-        selCalif.replaceChildren(
-            opcion("todos", "Todos"),
-            ...autores.map((a) => opcion(a.codigo.toLowerCase(), a.nombre)),
-            opcion("sin", "Sin autor")
-        );
-        selPoemas.replaceChildren(
-            opcion("todos", "Todos"),
-            ...autores.map((a) => opcion(a.codigo, a.nombre))
-        );
-        if ([...selCalif.options].some((o) => o.value === valorCalif)) selCalif.value = valorCalif;
-        if ([...selPoemas.options].some((o) => o.value === valorPoemas)) selPoemas.value = valorPoemas;
-        vista.autor = selCalif.value;
-        vistaPoemas.autor = selPoemas.value;
+        const selCalif = $("#filtroAutor");
+        if (selCalif) {
+            const valor = selCalif.value;
+            selCalif.replaceChildren(
+                opcion("todos", "Todos"),
+                ...autores.map((a) => opcion(a.codigo.toLowerCase(), a.nombre)),
+                opcion("sin", "Sin autor")
+            );
+            if ([...selCalif.options].some((o) => o.value === valor)) selCalif.value = valor;
+            vista.autor = selCalif.value;
+        }
+        const selPoemas = $("#filtroAutorPoema");
+        if (selPoemas) {
+            const valor = selPoemas.value;
+            selPoemas.replaceChildren(
+                opcion("todos", "Todos"),
+                ...autores.map((a) => opcion(a.codigo, a.nombre))
+            );
+            if ([...selPoemas.options].some((o) => o.value === valor)) selPoemas.value = valor;
+            vistaPoemas.autor = selPoemas.value;
+        }
     }
 
     const listaAutores = $("#listaAutores");
@@ -788,6 +771,7 @@ history.replaceState(null, "", "admin.page");
     }
 
     function pintarAutores() {
+        if (!listaAutores) return;
         listaAutores.replaceChildren(...autoresAdmin.map(crearFilaAutor));
         const vacio = $("#vacioAutores");
         vacio.hidden = autoresAdmin.length > 0;
@@ -810,16 +794,16 @@ history.replaceState(null, "", "admin.page");
             errorFirestore(e);
         }
     }
-    $("#recargarAutores").addEventListener("click", () => cargarAutoresAdmin(true));
+    al("#recargarAutores", "click", () => cargarAutoresAdmin(true));
 
     // El código se sugiere desde el identificador, pero se puede cambiar.
-    $("#autorId").addEventListener("input", (e) => {
+    al("#autorId", "input", (e) => {
         const codigo = $("#autorCodigo");
         if (!codigo.dataset.tocado) codigo.value = e.target.value.trim().toUpperCase();
     });
-    $("#autorCodigo").addEventListener("input", (e) => { e.target.dataset.tocado = "1"; });
+    al("#autorCodigo", "input", (e) => { e.target.dataset.tocado = "1"; });
 
-    $("#formAutor").addEventListener("submit", async (evento) => {
+    al("#formAutor", "submit", async (evento) => {
         evento.preventDefault();
         const id = $("#autorId").value.trim().toLowerCase();
         const nombre = $("#autorNombre").value.trim();
@@ -873,11 +857,11 @@ history.replaceState(null, "", "admin.page");
     });
 
     $("#salir").addEventListener("click", () => signOut(auth));
-    $("#recargar").addEventListener("click", cargar);
+    al("#recargar", "click", cargar);
 
     // Opción C: reiniciar todas las calificaciones a cero. Borra los totales
     // (colección "poemas") y los votos por dispositivo (colección "votos").
-    $("#reiniciarCalificaciones").addEventListener("click", async () => {
+    al("#reiniciarCalificaciones", "click", async () => {
         if (!confirm("¿Reiniciar TODAS las calificaciones a cero? Se borran los totales y los votos por dispositivo. No se puede deshacer.")) return;
         if (!confirm("Última confirmación: todos los poemas quedarán sin calificación.")) return;
         try {
@@ -898,13 +882,12 @@ history.replaceState(null, "", "admin.page");
     });
 
     async function mostrarSegunUsuario(user) {
-        const ocultarTodo = () => ["#sesion", "#verificar", "#soloUsuario", "#panel", "#menu", "#usuario"].forEach((q) => { $(q).hidden = true; });
+        const ocultarTodo = () => ["#sesion", "#verificar", "#soloUsuario", "#correoInstitucional", "#panel", "#usuario"].forEach((q) => { const el = $(q); if (el) el.hidden = true; });
         ocultarTodo();
         if (!user) {
             $("#sesion").hidden = false;
-            history.replaceState(null, "", "admin.page");
-            lista.replaceChildren();
-            listaPoemas.replaceChildren();
+            if (lista) lista.replaceChildren();
+            if (listaPoemas) listaPoemas.replaceChildren();
             poemasPub = [];
             poemasCargados = false;
             esPrincipal = false;
@@ -922,30 +905,25 @@ history.replaceState(null, "", "admin.page");
         }
         if (admin) {
             $("#panel").hidden = false;
-            $("#menu").hidden = false;
-            const nombre = user.email.split("@")[0];
-            history.replaceState(null, "", "admin." + encodeURIComponent(nombre));
             esPrincipal = await esAdminPrincipal(user.email);
             aplicarPermisosAutores();
-            await cargarMapaAutores();
-            cargar();
-            mostrarSeccion(location.hash.slice(1));
-        } else {
-            if (user.email.includes(".edu.mx")) {
-                const nombre = user.email.split("@")[0];
-                const dom = user.email.split("@")[1];
-                history.replaceState(null, "", "admin." + encodeURIComponent(nombre) + "." + encodeURIComponent(dom));
-                $("#correoInstitucional").hidden = false;
-            } else {
-                const nombre = user.email.split("@")[0];
-                history.replaceState(null, "", "admin." + encodeURIComponent(nombre));
-                $("#soloUsuario").hidden = false;
+            // Cada página carga solo su sección.
+            if (seccionPagina === "calificaciones") {
+                await cargarMapaAutores();
+                cargar();
+            } else if (seccionPagina === "poemas") {
+                await cargarMapaAutores();
+                cargarPoemas();
+            } else if (seccionPagina === "autores") {
+                await cargarMapaAutores();
+                cargarAutoresAdmin();
             }
+        } else if (user.email.includes(".edu.mx")) {
+            $("#correoInstitucional").hidden = false;
+        } else {
+            $("#soloUsuario").hidden = false;
         }
     }
 
     onAuthStateChanged(auth, mostrarSegunUsuario);
 
-if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js', { scope: './' });
-}

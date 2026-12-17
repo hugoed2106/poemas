@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="../styles/admin.css">
+    <title>Administrar poemas - Poemas</title>
+    <meta name="theme-color" content="#0b0d12">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../icon-192.png">
+    <link rel="icon" href="../images/poemas.png">
+</head>
+<body data-seccion="menu">
+<div class="contenedor">
+
+    <header class="cabecera">
+        <div>
+            <a class="volver" href="../links/">Volver a los enlaces</a>
+            <h1>Administrar poemas</h1>
+        </div>
+        <div class="usuario" id="usuario" hidden>
+            <span id="correo"></span>
+            <button type="button" id="salir">Cerrar sesión</button>
+        </div>
+    </header>
+
+    <section class="sesion" id="sesion">
+        <p id="sesionTexto">Inicia sesión con Google.</p>
+        <button type="button" id="entrar">Iniciar sesión con Google</button>
+    </section>
+
+    <section class="sesion" id="verificar" hidden>
+        <p>Te enviamos un correo de verificación a <strong id="verCorreo"></strong>. Ábrelo, toca el enlace y vuelve aquí (revisa también spam).</p>
+        <div class="acciones">
+            <button type="button" class="primario" id="btnYaVerifique">Ya verifiqué</button>
+            <button type="button" id="btnReenviar">Reenviar correo</button>
+        </div>
+    </section>
+
+    <section class="sesion" id="soloUsuario" hidden>
+        <p>Sesión iniciada como usuario. Esta página de edición de votos es solo para administradores.</p>
+    </section>
+
+    <section class="sesion" id="correoInstitucional" hidden>
+        <p>Sesión iniciada como alumno/maestro. Esta página de edición de votos es solo para administradores.</p>
+        <p>Si quieres visualizar el código o la estructura de la página da click aquí: <a href="../files-explorer/index.html">Backend de la página</a></p>
+    </section>
+
+    <main id="panel" hidden>
+      <nav class="menu-tarjetas" id="menu" aria-label="Secciones de administración">
+        <a class="tarjeta" href="calificaciones/">
+            <strong>Calificaciones</strong><span>Editar suma y votos de cada poema</span>
+        </a>
+        <a class="tarjeta" href="poemas/">
+            <strong>Poemas</strong><span>Editar título, fecha y cuerpo de los publicados</span>
+        </a>
+        <a class="tarjeta" href="autores/">
+            <strong>Autores</strong><span>Agregar, editar o eliminar autores</span>
+        </a>
+        <a class="tarjeta" href="../publicar-poemas/">
+            <strong>Publicar poemas</strong><span>Agregar un poema nuevo o un borrador</span>
+        </a>
+      </nav>
+    </main>
+</div>
+
+<div class="estado" id="estado" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="../scripts/admin.js"></script>
+</body>
+</html>
