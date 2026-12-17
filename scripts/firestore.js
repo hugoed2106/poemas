@@ -99,20 +99,18 @@ export const MAPA_CODIGO_AUTOR = { HE: "jg", MG: "mg", AR: "ar" };
 // Enlaces profundos ya en uso: no cambian aunque se edite el nombre del autor.
 export const PREFIJOS_AUTOR = { HE: "pH", MG: "pG", AR: "pA" };
 
-// Autores base, por si su documento no existe aún en Firestore.
+// Autores base, solo como respaldo si Firestore no devuelve ningún autor
+// (colección vacía o error de red). Si la colección tiene autores, manda
+// Firestore: un autor borrado ahí ya no reaparece en ninguna página.
 export const AUTORES_BASE = [
     { codigo: "HE", nombre: "𝑱𝑮", color: "Rojo" },
-    { codigo: "MG", nombre: "AzDor Lupita", color: "Lila" },
-    { codigo: "AR", nombre: "Angela", color: "Amarillo" }
+    { codigo: "MG", nombre: "AzDor Lupita", color: "Lila" }
 ];
 
-// Lee la colección "autores" y la mezcla con los base: cada autor queda
+// Lee la colección "autores" de Firestore: cada autor queda
 // { id, codigo, nombre, color } con el color ya resuelto a { nombre, claro, oscuro }.
 export async function cargarAutores() {
     const porCodigo = new Map();
-    for (const base of AUTORES_BASE) {
-        porCodigo.set(base.codigo, { id: MAPA_CODIGO_AUTOR[base.codigo], ...base });
-    }
     try {
         const snap = await getDocs(collection(db, "autores"));
         snap.docs.forEach((d) => {
@@ -129,6 +127,11 @@ export async function cargarAutores() {
         });
     } catch (e) {
         console.error("No se pudieron cargar los autores:", e);
+    }
+    if (porCodigo.size === 0) {
+        for (const base of AUTORES_BASE) {
+            porCodigo.set(base.codigo, { id: MAPA_CODIGO_AUTOR[base.codigo], ...base });
+        }
     }
     return [...porCodigo.values()].map((a) => ({ ...a, color: colorDeAutor(a.color) }));
 }
