@@ -179,6 +179,17 @@ export async function esAdminPrincipal(correo) {
     return ADMIN_PRINCIPAL_HASHES.includes(await hashCorreo(correo));
 }
 
+// La URL del panel lleva quién entró y su rol: .../admin/calificaciones/hugo.admin
+// o .../admin/calificaciones/hugo.user si no es administrador (aunque no
+// pueda acceder). El 404.html devuelve esas URLs a la sección real al recargar.
+export function marcarUrlUsuario(correo, esAdmin) {
+    const usuario = encodeURIComponent(String(correo || "").split("@")[0] || "user");
+    const base = location.pathname
+        .replace(/\/[^/]+\.(admin|user)$/, "")
+        .replace(/\/?$/, "/");
+    history.replaceState(null, "", `${base}${usuario}.${esAdmin ? "admin" : "user"}`);
+}
+
 export const mensajesAuth = {
     "auth/too-many-requests": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
     "auth/operation-not-allowed": "Ese método no está activado.",

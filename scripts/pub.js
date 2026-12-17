@@ -1,6 +1,6 @@
 import { auth, db, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut,
     sendEmailVerification, collection, getDocs, doc, setDoc, deleteDoc, addDoc,
-    esAdminCliente, errorAuth, crearEstado, crearDataPoema, cargarAutores, ordenarAutores } from "./firestore.js";
+    esAdminCliente, marcarUrlUsuario, errorAuth, crearEstado, crearDataPoema, cargarAutores, ordenarAutores } from "./firestore.js";
 
 const $ = (selector) => document.querySelector(selector);
 const form = $("#form");
@@ -270,6 +270,7 @@ async function mostrarSegunUsuario(user) {
     $("#usuario").hidden = false;
     $("#correo").textContent = user.email;
     const admin = await esAdminCliente(user.email);
+    marcarUrlUsuario(user.email, admin);
     // Los administradores deben verificar su correo (las reglas lo exigen).
     if (admin && !user.emailVerified) {
         $("#verCorreo").textContent = user.email;

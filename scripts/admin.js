@@ -1,6 +1,6 @@
 import { auth, db, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut,
         sendEmailVerification, collection, getDocs, getDoc, doc, setDoc, deleteDoc, writeBatch, increment,
-        query, where, crearDataPoema, esAdminCliente, esAdminPrincipal, errorAuth, crearEstado, COLORES_AUTORES, cargarAutores }
+        query, where, crearDataPoema, esAdminCliente, esAdminPrincipal, marcarUrlUsuario, errorAuth, crearEstado, COLORES_AUTORES, cargarAutores }
         from "./firestore.js";
 
     const $ = (selector) => document.querySelector(selector);
@@ -896,6 +896,7 @@ import { auth, db, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, sign
         $("#usuario").hidden = false;
         $("#correo").textContent = user.email;
         const admin = await esAdminCliente(user.email);
+        marcarUrlUsuario(user.email, admin);
         // Los administradores sí deben verificar su correo (las reglas lo exigen).
         // Los usuarios normales entran sin verificar.
         if (admin && !user.emailVerified) {
